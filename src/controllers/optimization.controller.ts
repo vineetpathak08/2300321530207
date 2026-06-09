@@ -17,6 +17,7 @@ export async function optimize(
 
     if (!token) {
       return res.status(401).json({
+        success: false,
         message: "Unauthorized",
       });
     }
@@ -33,10 +34,69 @@ export async function optimize(
         vehicles
       );
 
-    return res.json(assignments);
+    const totalImpact = assignments.reduce(
+      (sum, depot) =>
+        sum +
+        depot.tasks.reduce(
+          (taskSum, task) =>
+            taskSum + task.Impact,
+          0
+        ),
+      0
+    );
+
+    const assignedTasks = assignments.reduce(
+      (sum, depot) =>
+        sum + depot.tasks.length,
+      0
+    );
+
+    const totalCapacity = depots.reduce(
+      (sum, depot) =>
+        sum + depot.MechanicHours,
+      0
+    );
+
+    const usedCapacity = assignments.reduce(
+      (sum, depot) =>
+        sum +
+        depot.tasks.reduce(
+          (taskSum, task) =>
+            taskSum + task.Duration,
+          0
+        ),
+      0
+    );
+
+    const utilizationPercentage =
+      totalCapacity === 0
+        ? 0
+        : Number(
+            (
+              (usedCapacity / totalCapacity) *
+              100
+            ).toFixed(2)
+          );
+
+    return res.status(200).json({
+      success: true,
+
+      summary: {
+        totalImpact,
+        assignedTasks,
+        totalCapacity,
+        usedCapacity,
+        utilizationPercentage,
+      },
+
+      assignments,
+    });
   } catch (error) {
+    console.error(error);
+
     return res.status(500).json({
-      message: "Internal Server Error",
+      success: false,
+      message: "Optimization failed",
     });
   }
 }
