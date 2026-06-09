@@ -1,0 +1,10 @@
+# Dependencies
+node_modules/
+.env
+# Build outputs and Caches
+dist/
+build/
+.cache/
+.parcel-cache/
+.eslintcache
+.tsbuildinfo
